@@ -1,7 +1,7 @@
 {
-  "name": "neocore",
-  "version": "1.0.0",
-  "description": "Jarvis HUD - Futuristic Heads-Up Display",
+  "name": "jarvis",
+  "version": "2.0.0",
+  "description": "J.A.R.V.I.S — Iron Man AI Assistant HUD",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
@@ -19,8 +19,8 @@
   "author": "",
   "license": "MIT",
   "build": {
-    "appId": "com.neocore.hud",
-    "productName": "NeoCore HUD",
+    "appId": "com.jarvis.hud",
+    "productName": "J.A.R.V.I.S",
     "directories": {
       "output": "release"
     },

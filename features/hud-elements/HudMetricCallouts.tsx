@@ -4,28 +4,31 @@ interface HudMetricCalloutsProps {
   metrics: SystemMetrics
 }
 
+const METRICS = [
+  { key: 'cpu',     label: 'CPU',  color: 'var(--blue-light)' },
+  { key: 'ram',     label: 'RAM',  color: 'var(--cyan)' },
+  { key: 'disk',    label: 'DISK', color: 'var(--gold)' },
+  { key: 'network', label: 'NET',  color: 'var(--green)' },
+] as const
+
 export default function HudMetricCallouts({ metrics }: HudMetricCalloutsProps) {
   return (
-    <>
-      <div className="data-callout callout-cpu glass-panel">
-        <span className="metric-label">CPU LOAD</span>
-        <span className="metric-value">{metrics.cpu.toFixed(1)}%</span>
-      </div>
-
-      <div className="data-callout callout-ram glass-panel">
-        <span className="metric-label">RAM USAGE</span>
-        <span className="metric-value">{metrics.ram.toFixed(1)}%</span>
-      </div>
-
-      <div className="data-callout callout-disk glass-panel">
-        <span className="metric-label">DISK OPS</span>
-        <span className="metric-value">{metrics.disk.toFixed(1)}%</span>
-      </div>
-
-      <div className="data-callout callout-network glass-panel">
-        <span className="metric-label">NETWORK</span>
-        <span className="metric-value">{(metrics.network / 1024).toFixed(2)} MB/s</span>
-      </div>
-    </>
+    <div className="hud-metric-callouts">
+      {METRICS.map(({ key, label, color }) => {
+        const val = metrics[key]
+        return (
+          <div className="metric-callout" key={key}>
+            <span className="metric-label">{label}</span>
+            <div className="metric-bar">
+              <div
+                className="metric-bar-fill"
+                style={{ width: `${Math.min(100, val)}%`, background: color }}
+              />
+            </div>
+            <span className="metric-value" style={{ color }}>{val.toFixed(0)}%</span>
+          </div>
+        )
+      })}
+    </div>
   )
 }

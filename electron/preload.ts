@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 
 contextBridge.exposeInMainWorld('electronAPI', {
   hideWindow: () => ipcRenderer.invoke('hide-window'),
+  showWindow: () => ipcRenderer.invoke('show-window'),
   sendToBackend: (data: any) => ipcRenderer.invoke('send-to-backend', data),
   onBackendMessage: (callback: (data: any) => void) => {
     const listener = (_: Electron.IpcRendererEvent, data: any) => callback(data)

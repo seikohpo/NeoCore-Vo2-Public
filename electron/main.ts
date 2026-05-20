@@ -4,8 +4,10 @@ import { spawn, ChildProcess } from 'child_process'
 import fs from 'fs'
 import WebSocket from 'ws'
 
-// Enable GPU-accelerated compositing for transparent windows.
-// If you see clipping on multi-monitor setups, uncomment the line below:
+// Smooth transparent window rendering — prevent freeze on launch
+app.commandLine.appendSwitch('disable-gpu-vsync')
+app.commandLine.appendSwitch('disable-frame-rate-limit')
+app.commandLine.appendSwitch('enable-features', 'OverlayScrollbar')
 app.disableHardwareAcceleration()
 
 const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL
@@ -128,10 +130,18 @@ app.whenReady().then(() => {
   startPythonBackend()
   createWindow()
 
-  // Kill command
+  // Ctrl+Q → quit JARVIS
   globalShortcut.register('CommandOrControl+Q', () => {
     shell.beep()
     app.quit()
+  })
+
+  // Ctrl+Shift+J → toggle show/hide JARVIS HUD
+  globalShortcut.register('CommandOrControl+Shift+J', () => {
+    if (mainWindow) {
+      if (mainWindow.isVisible()) mainWindow.hide()
+      else { mainWindow.show(); mainWindow.moveTop() }
+    }
   })
 
   app.on('activate', () => {
@@ -165,6 +175,11 @@ ipcMain.handle('hide-window', () => {
   mainWindow?.hide()
 })
 
+ipcMain.handle('show-window', () => {
+  mainWindow?.show()
+  mainWindow?.moveTop()
+})
+
 
 let ws: WebSocket | null = null
 let wsReconnectTimer: NodeJS.Timeout | null = null
@@ -182,7 +197,7 @@ function scheduleWsReconnect() {
 
 function connectWebSocket() {
   try {
-    ws = new WebSocket('ws://127.0.0.1:8000/ws')
+    ws = new WebSocket('ws://127.0.0.1:8765')
 
     ws.on('open', () => {
       console.log('Connected to Python backend')
